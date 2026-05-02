@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AusPathAI – Australian Migration Advisor</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇦🇺</text></svg>"/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --navy: #080F1E;
+  --navy2: #0D1830;
+  --navy3: #122040;
+  --gold: #C8A84B;
+  --gold2: #E4C86A;
+  --sky: #0099CC;
+  --mint: #00C896;
+  --red: #E84855;
+  --text: #ECF0FF;
+  --muted: rgba(236,240,255,0.5);
+  --card: rgba(255,255,255,0.05);
+  --border: rgba(200,168,75,0.2);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--navy);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ─── BG PATTERN ─── */
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 0%,rgba(0,153,204,0.08) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 100%,rgba(200,168,75,0.07) 0%,transparent 60%),
+    repeating-linear-gradient(0deg,transparent,transparent 60px,rgba(255,255,255,0.015) 60px,rgba(255,255,255,0.015) 61px),
+    repeating-linear-gradient(90deg,transparent,transparent 60px,rgba(255,255,255,0.015) 60px,rgba(255,255,255,0.015) 61px);
+  pointer-events:none;z-index:0;
+}
+
+/* ─── LAYOUT ─── */
+#app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;}
+
+/* ─── HEADER ─── */
+header{
+  padding:16px 24px;
+  display:flex;align-items:center;justify-content:space-between;
+  background:rgba(8,15,30,0.85);
+  backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;z-index:100;
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{
+  width:40px;height:40px;border-radius:50%;
+  background:linear-gradient(135deg,var(--gold),var(--sky));
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;
+  box-shadow:0 0 20px rgba(200,168,75,0.35);
+  flex-shrink:0;
+}
+.logo-title{font-family:'Playfair Display',serif;font-size:17px;color:var(--gold);line-height:1.2}
+.logo-sub{font-size:10px;color:var(--muted);margin-top:1px}
+.badge{
+  font-size:10px;padding:4px 10px;border-radius:20px;
+  background:rgba(0,200,150,0.1);border:1px solid rgba(0,200,150,0.3);
+  color:var(--mint);font-weight:500;
+}
+
+/* ─── DISCLAIMER ─── */
+.disclaimer{
+  background:rgba(0,153,204,0.07);
+  border-bottom:1px solid rgba(0,153,204,0.15);
+  padding:7px 20px;
+  font-size:11px;color:var(--muted);text-align:center;
+}
+
+/* ─── MAIN ─── */
+main{flex:1;display:flex;flex-direction:column;}
+
+/* ─── HERO (landing) ─── */
+#hero{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:40px 20px;text-align:center;
+}
+#hero h1{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(28px,6vw,52px);
+  line-height:1.15;
+  background:linear-gradient(135deg,var(--gold2),var(--text) 40%,var(--sky));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:14px;
+}
+#hero p{
+  color:var(--muted);font-size:15px;max-width:500px;line-height:1.7;margin-bottom:36px;
+}
+.hero-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:12px;
+  max-width:460px;width:100%;margin-bottom:36px;
+}
+.hero-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:14px 10px;
+  font-size:12px;color:var(--muted);
+}
+.hero-card .hc-icon{font-size:22px;margin-bottom:6px}
+.hero-card .hc-label{font-weight:500;color:var(--text);font-size:13px;margin-bottom:2px}
+.start-btn{
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#060D1A;border:none;
+  padding:15px 44px;border-radius:14px;
+  font-family:'Outfit',sans-serif;font-size:15px;font-weight:600;
+  cursor:pointer;
+  box-shadow:0 6px 28px rgba(200,168,75,0.4);
+  transition:transform .15s,box-shadow .15s;
+  letter-spacing:.3px;
+}
+.start-btn:hover{transform:translateY(-2px);box-shadow:0 10px 36px rgba(200,168,75,0.55);}
+.start-btn:active{transform:translateY(0);}
+.trust-row{margin-top:18px;display:flex;gap:20px;font-size:11px;color:var(--muted);}
+.trust-row span::before{content:"✓ ";color:var(--mint);}
+
+/* ─── QUIZ ─── */
+#quiz{flex:1;display:none;flex-direction:column;align-items:center;padding:28px 16px 100px;gap:20px;}
+#quiz.active{display:flex;}
+
+.progress-bar{
+  width:100%;max-width:620px;
+  background:rgba(255,255,255,0.07);
+  border-radius:8px;height:5px;overflow:hidden;
+}
+.progress-fill{
+  height:100%;
+  background:linear-gradient(90deg,var(--sky),var(--mint));
+  border-radius:8px;
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+.progress-label{
+  width:100%;max-width:620px;
+  display:flex;justify-content:space-between;
+  font-size:11px;color:var(--muted);margin-top:4px;
+}
+
+.question-card{
+  width:100%;max-width:620px;
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--border);
+  border-radius:20px;padding:28px;
+  animation:slideIn .35s ease;
+}
+@keyframes slideIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+.q-step{
+  font-size:10px;color:var(--mint);font-weight:600;
+  letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px;
+}
+.q-text{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(17px,3vw,22px);
+  line-height:1.45;margin-bottom:6px;color:var(--text);
+}
+.q-hint{font-size:12px;color:var(--muted);margin-bottom:22px;line-height:1.5;}
+
+.options{display:flex;flex-direction:column;gap:10px;}
+.opt-btn{
+  background:rgba(255,255,255,0.04);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:12px;padding:13px 18px;
+  color:var(--text);font-family:'Outfit',sans-serif;font-size:14px;
+  cursor:pointer;text-align:left;
+  display:flex;align-items:center;gap:12px;
+  transition:all .18s;
+}
+.opt-btn:hover{
+  background:rgba(200,168,75,0.1);
+  border-color:rgba(200,168,75,0.45);
+  transform:translateX(4px);
+}
+.opt-btn.selected{
+  background:rgba(200,168,75,0.15);
+  border-color:var(--gold);
+  color:var(--gold2);
+}
+.opt-icon{font-size:18px;width:24px;text-align:center;flex-shrink:0;}
+.opt-pts{margin-left:auto;font-size:11px;color:var(--mint);font-weight:600;white-space:nowrap;}
+
+/* ─── RESULT ─── */
+#result{flex:1;display:none;flex-direction:column;align-items:center;padding:28px 16px 60px;gap:20px;}
+#result.active{display:flex;}
+
+.result-hero{
+  width:100%;max-width:680px;
+  background:linear-gradient(135deg,rgba(200,168,75,0.1),rgba(0,153,204,0.08));
+  border:1px solid rgba(200,168,75,0.3);
+  border-radius:24px;padding:32px;text-align:center;
+  position:relative;overflow:hidden;
+}
+.result-hero::before{
+  content:'';position:absolute;inset:-40px;
+  background:radial-gradient(circle at 50% 50%,rgba(200,168,75,0.06),transparent 65%);
+  pointer-events:none;
+}
+.result-emoji{font-size:48px;margin-bottom:12px;}
+.result-title{
+  font-family:'Playfair Display',serif;
+  font-size:clamp(22px,4vw,34px);
+  margin-bottom:8px;color:var(--text);
+}
+.prob-ring{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:130px;height:130px;border-radius:50%;
+  background:conic-gradient(var(--gold) var(--pct), rgba(255,255,255,0.06) 0);
+  margin:18px auto;
+  position:relative;
+}
+.prob-ring::before{
+  content:'';position:absolute;
+  width:96px;height:96px;border-radius:50%;
+  background:var(--navy2);
+}
+.prob-inner{
+  position:relative;z-index:1;text-align:center;
+}
+.prob-num{
+  font-family:'Playfair Display',serif;
+  font-size:30px;font-weight:700;color:var(--gold2);line-height:1;
+}
+.prob-label{font-size:10px;color:var(--muted);margin-top:2px;}
+.result-tagline{color:var(--muted);font-size:13px;line-height:1.6;max-width:420px;margin:0 auto;}
+
+.section-label{
+  width:100%;max-width:680px;
+  font-size:10px;letter-spacing:2px;text-transform:uppercase;
+  color:var(--sky);font-weight:600;padding-bottom:8px;
+  border-bottom:1px solid rgba(0,153,204,0.2);
+}
+
+.points-grid{
+  width:100%;max-width:680px;
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;
+}
+.pt-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:12px;padding:12px 14px;
+}
+.pt-card .pt-label{font-size:11px;color:var(--muted);margin-bottom:4px;}
+.pt-card .pt-val{font-size:20px;font-weight:700;color:var(--gold2);}
+.pt-card .pt-sub{font-size:10px;color:var(--mint);}
+
+.visa-cards{width:100%;max-width:680px;display:flex;flex-direction:column;gap:14px;}
+.visa-card{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:20px;
+  display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:start;
+  transition:border-color .2s;
+}
+.visa-card:hover{border-color:rgba(200,168,75,0.45);}
+.visa-card.top{border-color:rgba(200,168,75,0.5);background:rgba(200,168,75,0.07);}
+.visa-badge{
+  width:48px;height:48px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:22px;flex-shrink:0;
+}
+.visa-num{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.5px;margin-bottom:3px;}
+.visa-name{font-family:'Playfair Display',serif;font-size:16px;color:var(--text);margin-bottom:5px;}
+.visa-desc{font-size:12px;color:var(--muted);line-height:1.6;}
+.visa-tags{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;}
+.tag{
+  font-size:10px;padding:2px 8px;border-radius:20px;font-weight:500;
+}
+.tag.green{background:rgba(0,200,150,0.12);border:1px solid rgba(0,200,150,0.3);color:var(--mint);}
+.tag.blue{background:rgba(0,153,204,0.12);border:1px solid rgba(0,153,204,0.3);color:var(--sky);}
+.tag.gold{background:rgba(200,168,75,0.12);border:1px solid rgba(200,168,75,0.3);color:var(--gold2);}
+.tag.red{background:rgba(232,72,85,0.12);border:1px solid rgba(232,72,85,0.3);color:#FF8A93;}
+.visa-chance{
+  font-size:13px;font-weight:700;
+  padding:4px 10px;border-radius:8px;white-space:nowrap;
+  flex-shrink:0;
+}
+.chance-high{background:rgba(0,200,150,0.15);color:var(--mint);border:1px solid rgba(0,200,150,0.3);}
+.chance-med{background:rgba(200,168,75,0.15);color:var(--gold2);border:1px solid rgba(200,168,75,0.3);}
+.chance-low{background:rgba(232,72,85,0.1);color:#FF8A93;border:1px solid rgba(232,72,85,0.2);}
+
+.next-steps{
+  width:100%;max-width:680px;
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:22px;
+}
+.next-steps h3{
+  font-family:'Playfair Display',serif;font-size:17px;
+  color:var(--gold);margin-bottom:16px;
+}
+.step{
+  display:flex;gap:14px;align-items:flex-start;
+  padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.05);
+}
+.step:last-child{border-bottom:none;}
+.step-num{
+  width:26px;height:26px;border-radius:50%;flex-shrink:0;
+  background:linear-gradient(135deg,var(--sky),var(--mint));
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:#060D1A;
+}
+.step-text{font-size:13px;color:var(--muted);line-height:1.6;}
+.step-text strong{color:var(--text);}
+
+.warning-box{
+  width:100%;max-width:680px;
+  background:rgba(232,72,85,0.06);border:1px solid rgba(232,72,85,0.2);
+  border-radius:12px;padding:14px 18px;
+  font-size:12px;color:rgba(236,240,255,0.6);line-height:1.6;
+}
+.warning-box strong{color:#FF8A93;}
+
+.action-row{
+  width:100%;max-width:680px;
+  display:flex;gap:12px;flex-wrap:wrap;
+}
+.btn-restart{
+  flex:1;min-width:160px;
+  background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:13px;border-radius:12px;
+  font-family:'Outfit',sans-serif;font-size:14px;cursor:pointer;
+  transition:all .2s;
+}
+.btn-restart:hover{border-color:var(--gold);color:var(--gold);}
+.btn-share{
+  flex:2;min-width:200px;
+  background:linear-gradient(135deg,var(--gold),var(--gold2));
+  color:#060D1A;border:none;
+  padding:13px;border-radius:12px;
+  font-family:'Outfit',sans-serif;font-size:14px;font-weight:600;cursor:pointer;
+  box-shadow:0 4px 20px rgba(200,168,75,0.35);
+  transition:transform .15s,box-shadow .15s;
+}
+.btn-share:hover{transform:translateY(-1px);box-shadow:0 7px 28px rgba(200,168,75,0.5);}
+
+/* ─── FOOTER ─── */
+footer{
+  border-top:1px solid var(--border);
+  padding:16px 24px;text-align:center;
+  font-size:11px;color:var(--muted);line-height:1.7;
+  background:rgba(8,15,30,0.6);
+}
+footer a{color:var(--sky);text-decoration:none;}
+footer a:hover{text-decoration:underline;}
+
+@media(max-width:500px){
+  .hero-grid{grid-template-columns:1fr 1fr}
+  .points-grid{grid-template-columns:1fr 1fr}
+  .visa-card{grid-template-columns:auto 1fr;grid-template-rows:auto auto}
+  .visa-chance{grid-column:2;margin-top:-4px;}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🇦🇺</div>
+    <div>
+      <div class="logo-title">AusPathAI</div>
+      <div class="logo-sub">Australian Migration Advisor</div>
+    </div>
+  </div>
+  <span class="badge">Free Tool</span>
+</header>
+
+<div class="disclaimer">
+  ⚖️ General guidance only — not legal advice. Based on Home Affairs guidelines 2024–25. Consult a registered MARA agent for formal assessment.
+</div>
+
+<main>
+
+<!-- HERO -->
+<section id="hero">
+  <div style="font-size:52px;margin-bottom:16px;">🦘</div>
+  <h1>Find Your Path<br/>to Australia</h1>
+  <p>Answer 10 quick questions and instantly discover your visa options, estimated points score, and probability of a successful migration — based on the latest Department of Home Affairs guidelines.</p>
+  <div class="hero-grid">
+    <div class="hero-card"><div class="hc-icon">⚡</div><div class="hc-label">2 Minutes</div>10 simple questions</div>
+    <div class="hero-card"><div class="hc-icon">🎯</div><div class="hc-label">Accurate</div>2024–25 data</div>
+    <div class="hero-card"><div class="hc-icon">🔒</div><div class="hc-label">Private</div>No sign-up, no data stored</div>
+  </div>
+  <button class="start-btn" onclick="startQuiz()">Start Free Assessment →</button>
+  <div class="trust-row">
+    <span>No API needed</span>
+    <span>100% offline</span>
+    <span>Open source</span>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section id="quiz"></section>
+
+<!-- RESULT -->
+<section id="result"></section>
+
+</main>
+
+<footer>
+  Data sourced from <a href="https://immi.homeaffairs.gov.au" target="_blank">immi.homeaffairs.gov.au</a> · Updated May 2025 ·
+  Always verify with the <a href="https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/skilled-independent-189" target="_blank">official visa pages</a><br/>
+  Built as open-source · Deploy free on GitHub Pages · <a href="https://www.mara.gov.au" target="_blank">Find a MARA agent</a>
+</footer>
+</div>
+
+<script>
+// ════════════════════════════════════════════════
+//  KNOWLEDGE BASE — Home Affairs 2024–25
+// ════════════════════════════════════════════════
+const KB = {
+
+  // Points test table
+  points: {
+    age: { "18-24":25, "25-32":30, "33-39":25, "40-44":15, "45+":0 },
+    english: { superior:20, proficient:10, competent:0, below:0 },
+    overseas_exp: { "8+":15, "5-7":10, "3-4":5, "1-2":0, none:0 },
+    aus_exp: { "8+":20, "5-7":15, "3-4":10, "1-2":5, none:0 },
+    education: { phd:20, masters:15, bachelor:15, diploma:10, trade:10, none:0 },
+    aus_study: { yes:5, no:0 },
+    partner: { skilled:10, citizen_pr:5, single:0 },
+    community_lang: { yes:5, no:0 },
+    regional_study: { yes:5, no:0 }
+  },
+
+  // Visa definitions
+  visas: {
+    "189": {
+      name:"Skilled Independent",
+      desc:"Permanent residency with no sponsorship required. Points-based via SkillSelect EOI. No state or employer needed.",
+      pr:true, sponsor:"None", processing:"8–18 months",
+      minPoints:65, competitivePoints:90,
+      conditions:["Occupation on MLTSSL","Positive skills assessment","Age under 45","Competent English minimum"],
+      icon:"🌏", color:"rgba(200,168,75,0.15)"
+    },
+    "190": {
+      name:"Skilled Nominated",
+      desc:"Permanent residency with state/territory nomination. Adds +5 points to your score. Each state has its own occupation list and criteria.",
+      pr:true, sponsor:"State/Territory", processing:"6–14 months",
+      minPoints:65, competitivePoints:75,
+      conditions:["Occupation on state list","State nomination (adds 5pts)","Positive skills assessment","Age under 45"],
+      icon:"🏙️", color:"rgba(0,153,204,0.1)"
+    },
+    "491": {
+      name:"Skilled Work Regional (Provisional)",
+      desc:"5-year provisional visa for regional Australia. Adds +15 points. Pathway to permanent 191 visa after 3 years.",
+      pr:false, sponsor:"State or Family", processing:"4–10 months",
+      minPoints:65, competitivePoints:70,
+      conditions:["Occupation on MLTSSL or STSOL","Regional nomination/sponsorship (adds 15pts)","Live and work in regional area","Pathway to PR 191 after 3 yrs"],
+      icon:"🌾", color:"rgba(0,200,150,0.08)"
+    },
+    "482": {
+      name:"Temporary Skill Shortage (TSS)",
+      desc:"Employer-sponsored temporary visa (2–4 years). Medium stream for STSOL occupations, Long-Term stream leads to PR pathway via 186.",
+      pr:false, sponsor:"Employer", processing:"3–6 months",
+      minPoints:null, competitivePoints:null,
+      conditions:["Employer must be approved sponsor","Occupation on STSOL or MLTSSL","Minimum 2 years relevant experience","English requirement"],
+      icon:"💼", color:"rgba(100,100,200,0.08)"
+    },
+    "186": {
+      name:"Employer Nomination Scheme",
+      desc:"Permanent employer-sponsored visa. Direct Entry stream or Transition stream (after 3 yrs on 482). Requires genuine full-time position.",
+      pr:true, sponsor:"Employer", processing:"6–12 months",
+      minPoints:null, competitivePoints:null,
+      conditions:["Approved sponsor employer","Occupation on ENS list","Under 45 years (Direct Entry)","Positive skills assessment"],
+      icon:"🏢", color:"rgba(150,100,200,0.08)"
+    },
+    "485": {
+      name:"Temporary Graduate",
+      desc:"For recent graduates from Australian institutions. Graduate Work stream (18 months) or Post-Study Work stream (2–6 years depending on qualification).",
+      pr:false, sponsor:"None", processing:"3–5 months",
+      minPoints:null, competitivePoints:null,
+      conditions:["Studied in Australia 2+ years","Qualification completed within last 6 months","Australian institution","Competent English"],
+      icon:"🎓", color:"rgba(200,100,200,0.08)"
+    },
+    "858": {
+      name:"Global Talent (Permanent)",
+      desc:"For exceptionally talented individuals in target sectors. No points test. Requires endorsement from a nominating organisation.",
+      pr:true, sponsor:"Nominating Org", processing:"3–6 months",
+      minPoints:null, competitivePoints:null,
+      conditions:["Internationally recognised talent","Target sector (tech, health, STEM, arts, sport)","Nominator endorsement","Under 55 or exceptional"],
+      icon:"⭐", color:"rgba(200,168,75,0.08)"
+    },
+    "500": {
+      name:"Student Visa",
+      desc:"Study in Australia and build a pathway. After graduating, apply for 485, then skills-based visa. A strategic long-term migration pathway.",
+      pr:false, sponsor:"None (Education Provider)", processing:"1–4 months",
+      minPoints:null, competitivePoints:null,
+      conditions:["Enrolled in CRICOS course","Genuine Temporary Entrant (GTE)","Financial capacity","English requirement"],
+      icon:"📚", color:"rgba(0,153,204,0.06)"
+    }
+  },
+
+  // Occupation demand tiers (simplified from ANZSCO + SkillSelect data)
+  occupationDemand: {
+    high:["Registered Nurse","Software Engineer","Developer","Accountant","Civil Engineer","Structural Engineer","Electrical Engineer","Medical Officer","Surgeon","GP","Anaesthetist","Psychiatrist","Physiotherapist","Occupational Therapist","Social Worker","Teacher","Construction Manager","Project Manager","Data Scientist","Cybersecurity","Cloud Engineer","DevOps"],
+    medium:["Marketing Manager","HR Manager","Financial Analyst","Mechanical Engineer","Architect","Pharmacist","Dental Therapist","Cook","Chef","Plumber","Electrician","Carpenter","Welder","Motor Mechanic","Surveyor","Geologist","Logistics Manager"],
+    low:["Lawyer","Legal Professional","Journalist","Designer","Artist","Actor","Musician","Retail Manager","Admin Officer","Customer Service"]
+  },
+
+  // State nomination interest areas (simplified)
+  states: {
+    "NSW":"ICT, Accounting, Engineering, Healthcare — usually 80+ pts",
+    "VIC":"Healthcare, Engineering, ICT — usually 85+ pts",
+    "QLD":"Healthcare, Trade, Engineering, Agriculture — usually 70+ pts",
+    "SA":"Wide range incl. trade, lower points — often 65–75 pts",
+    "WA":"Mining, Trade, Healthcare, Engineering — competitive, varied",
+    "TAS":"Wide range, regional, lower threshold — often 60–70 pts",
+    "ACT":"Very selective, ICT/Finance/Health — usually 80+ pts",
+    "NT":"Wide range, very accessible — often 55–65 pts"
+  },
+
+  // Invitation round data (SkillSelect, ~2024)
+  invitationRounds: {
+    "189": { typical:"90–100+", note:"Very competitive. Popular occupations require near-maximum points." },
+    "190": { typical:"75–95", note:"State-dependent. SA/TAS/NT generally lower. NSW/VIC/ACT higher." },
+    "491": { typical:"65–85", note:"Most accessible points-based pathway. Regional living required." }
+  }
+};
+
+// ════════════════════════════════════════════════
+//  QUESTIONS
+// ════════════════════════════════════════════════
+const QUESTIONS = [
+  {
+    id:"age", step:1,
+    text:"How old are you?",
+    hint:"Age is one of the most critical factors. The points test only applies to applicants under 45.",
+    options:[
+      {label:"18 – 24 years old", icon:"🌱", pts:25, value:"18-24"},
+      {label:"25 – 32 years old", icon:"⚡", pts:30, value:"25-32"},
+      {label:"33 – 39 years old", icon:"💪", pts:25, value:"33-39"},
+      {label:"40 – 44 years old", icon:"🎯", pts:15, value:"40-44"},
+      {label:"45 or older", icon:"⚠️", pts:0, value:"45+"}
+    ]
+  },
+  {
+    id:"english", step:2,
+    text:"What is your English proficiency level?",
+    hint:"Based on IELTS, PTE, TOEFL or OET. Each band score matters — 'Superior' means 8+ in all bands.",
+    options:[
+      {label:"Superior English (IELTS 8+ each band / PTE 79+)", icon:"🏆", pts:20, value:"superior"},
+      {label:"Proficient English (IELTS 7+ each band / PTE 65+)", icon:"✅", pts:10, value:"proficient"},
+      {label:"Competent English (IELTS 6+ each band / PTE 50+)", icon:"📝", pts:0, value:"competent"},
+      {label:"Below competent", icon:"📖", pts:0, value:"below"}
+    ]
+  },
+  {
+    id:"education", step:3,
+    text:"What is your highest level of education?",
+    hint:"Must be assessed by the relevant Australian skills authority to earn points.",
+    options:[
+      {label:"PhD / Doctorate", icon:"🎓", pts:20, value:"phd"},
+      {label:"Masters / Bachelor degree", icon:"📜", pts:15, value:"masters"},
+      {label:"Diploma / Advanced Diploma", icon:"📋", pts:10, value:"diploma"},
+      {label:"Trade qualification / Certificate III+", icon:"🔧", pts:10, value:"trade"},
+      {label:"No formal qualification", icon:"—", pts:0, value:"none"}
+    ]
+  },
+  {
+    id:"occupation", step:4,
+    text:"Which best describes your occupation / field?",
+    hint:"Your occupation must appear on an eligible skilled occupation list (MLTSSL or STSOL) for most visas.",
+    options:[
+      {label:"Healthcare / Nursing / Medical", icon:"🏥", value:"healthcare", demand:"high"},
+      {label:"ICT / Software / Engineering", icon:"💻", value:"ict", demand:"high"},
+      {label:"Trade / Construction / Mining", icon:"⚒️", value:"trade", demand:"medium"},
+      {label:"Accounting / Finance / Business", icon:"📊", value:"finance", demand:"medium"},
+      {label:"Education / Social Work", icon:"🏫", value:"education", demand:"medium"},
+      {label:"Other professional / Not listed", icon:"📁", value:"other", demand:"low"}
+    ]
+  },
+  {
+    id:"overseas_exp", step:5,
+    text:"How many years of skilled work experience do you have OUTSIDE Australia?",
+    hint:"Must be in your nominated occupation or a closely related one at the required skill level.",
+    options:[
+      {label:"8 or more years", icon:"⭐", pts:15, value:"8+"},
+      {label:"5 to 7 years", icon:"✅", pts:10, value:"5-7"},
+      {label:"3 to 4 years", icon:"📈", pts:5, value:"3-4"},
+      {label:"1 to 2 years", icon:"🌱", pts:0, value:"1-2"},
+      {label:"Less than 1 year / None", icon:"—", pts:0, value:"none"}
+    ]
+  },
+  {
+    id:"aus_exp", step:6,
+    text:"How many years of skilled work experience do you have IN Australia?",
+    hint:"Australian work experience earns more points and is highly valued by states for nomination.",
+    options:[
+      {label:"8 or more years", icon:"⭐", pts:20, value:"8+"},
+      {label:"5 to 7 years", icon:"✅", pts:15, value:"5-7"},
+      {label:"3 to 4 years", icon:"📈", pts:10, value:"3-4"},
+      {label:"1 to 2 years", icon:"🌱", pts:5, value:"1-2"},
+      {label:"None", icon:"—", pts:0, value:"none"}
+    ]
+  },
+  {
+    id:"skills_assessment", step:7,
+    text:"Have you completed a skills assessment from the relevant Australian authority?",
+    hint:"A positive skills assessment is mandatory for all skilled migration visas. Without it, you cannot lodge an EOI.",
+    options:[
+      {label:"Yes — positive skills assessment received", icon:"✅", value:"yes"},
+      {label:"Currently in progress", icon:"⏳", value:"inprogress"},
+      {label:"No — haven't started yet", icon:"❌", value:"no"}
+    ]
+  },
+  {
+    id:"aus_study", step:8,
+    text:"Did you study in Australia for at least 2 years?",
+    hint:"Studying in Australia can add 5 points and makes you eligible for the Temporary Graduate visa (485).",
+    options:[
+      {label:"Yes — 2+ years at an Australian institution", icon:"🎓", pts:5, value:"yes"},
+      {label:"Less than 2 years in Australia", icon:"📖", pts:0, value:"partial"},
+      {label:"No — studied entirely overseas", icon:"🌍", pts:0, value:"no"}
+    ]
+  },
+  {
+    id:"partner", step:9,
+    text:"What is your partner / spouse situation?",
+    hint:"A partner with a positive skills assessment adds 10 points. An Australian citizen/PR partner adds 5 points.",
+    options:[
+      {label:"Partner has positive skills assessment", icon:"👫", pts:10, value:"skilled"},
+      {label:"Partner is Australian citizen or PR", icon:"🇦🇺", pts:5, value:"citizen_pr"},
+      {label:"Partner with no skills assessment", icon:"👥", pts:0, value:"no_skills"},
+      {label:"No partner / Single", icon:"👤", pts:0, value:"single"}
+    ]
+  },
+  {
+    id:"regional", step:10,
+    text:"Are you open to living and working in regional Australia?",
+    hint:"Regional visas (491) add +15 points and are far more accessible. Many regional areas are in QLD, SA, WA, TAS, NT.",
+    options:[
+      {label:"Yes — happy to live in regional areas", icon:"🌾", value:"yes"},
+      {label:"Possibly — open to it for a few years", icon:"🤔", value:"maybe"},
+      {label:"No — prefer major cities only", icon:"🏙️", value:"no"}
+    ]
+  }
+];
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+let currentQ = 0;
+let answers = {};
+let basePoints = 0;
+
+// ════════════════════════════════════════════════
+//  QUIZ ENGINE
+// ════════════════════════════════════════════════
+function startQuiz() {
+  document.getElementById('hero').style.display = 'none';
+  document.getElementById('quiz').classList.add('active');
+  currentQ = 0; answers = {}; basePoints = 0;
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const q = QUESTIONS[currentQ];
+  const pct = Math.round((currentQ / QUESTIONS.length) * 100);
+  const quiz = document.getElementById('quiz');
+  quiz.innerHTML = `
+    <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+    <div class="progress-label"><span>Question ${currentQ+1} of ${QUESTIONS.length}</span><span>${pct}% complete</span></div>
+    <div class="question-card">
+      <div class="q-step">Step ${q.step} / ${QUESTIONS.length}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="q-hint">${q.hint}</div>
+      <div class="options" id="opts"></div>
+    </div>
+  `;
+  const opts = document.getElementById('opts');
+  q.options.forEach(opt => {
+    const ptsLabel = opt.pts !== undefined ? `<span class="opt-pts">+${opt.pts} pts</span>` : '';
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-icon">${opt.icon}</span><span>${opt.label}</span>${ptsLabel}`;
+    btn.onclick = () => selectAnswer(opt);
+    opts.appendChild(btn);
+  });
+}
+
+function selectAnswer(opt) {
+  answers[QUESTIONS[currentQ].id] = opt;
+  if (opt.pts) basePoints += opt.pts;
+  currentQ++;
+  if (currentQ < QUESTIONS.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+// ════════════════════════════════════════════════
+//  RESULT ENGINE
+// ════════════════════════════════════════════════
+function showResult() {
+  document.getElementById('quiz').classList.remove('active');
+  const res = document.getElementById('result');
+  res.classList.add('active');
+
+  const score = calcScore();
+  const { probability, tier, tagline } = calcProbability(score);
+  const visas = recommendVisas(score);
+  const steps = buildNextSteps(score);
+
+  const pctDeg = Math.round((probability / 100) * 360);
+  const colorVar = `${pctDeg}deg`;
+
+  res.innerHTML = `
+    <div class="result-hero">
+      <div class="result-emoji">${tier.emoji}</div>
+      <div class="result-title">${tier.title}</div>
+      <div class="prob-ring" style="--pct:${pctDeg}deg">
+        <div class="prob-inner">
+          <div class="prob-num">${probability}%</div>
+          <div class="prob-label">Overall</div>
+        </div>
+      </div>
+      <p class="result-tagline">${tagline}</p>
+    </div>
+
+    <div class="section-label">📊 Your Points Breakdown</div>
+    ${renderPoints(score)}
+
+    <div class="section-label">🗺️ Recommended Visa Pathways</div>
+    <div class="visa-cards">${visas.map(v=>renderVisaCard(v,score)).join('')}</div>
+
+    <div class="section-label">✅ Suggested Next Steps</div>
+    <div class="next-steps">
+      <h3>Your Action Plan</h3>
+      ${steps.map((s,i)=>`<div class="step"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`).join('')}
+    </div>
+
+    <div class="warning-box">
+      <strong>⚠️ Important Disclaimer:</strong> This assessment is based on publicly available Home Affairs data (2024–25) and is for general guidance only. Migration law is complex and individual circumstances vary. <strong>Always consult a registered MARA agent</strong> before making any migration decisions. Visit <strong>mara.gov.au</strong> to find a registered agent.
+    </div>
+
+    <div class="action-row">
+      <button class="btn-restart" onclick="restart()">↺ Retake Assessment</button>
+      <button class="btn-share" onclick="shareResult(${probability})">📤 Share Your Result</button>
+    </div>
+  `;
+
+  res.scrollIntoView({behavior:'smooth'});
+}
+
+function calcScore() {
+  const a = answers;
+  const pts = {
+    age: KB.points.age[a.age?.value] || 0,
+    english: KB.points.english[a.english?.value] || 0,
+    education: KB.points.education[a.education?.value] || 0,
+    overseas_exp: KB.points.overseas_exp[a.overseas_exp?.value] || 0,
+    aus_exp: KB.points.aus_exp[a.aus_exp?.value] || 0,
+    aus_study: KB.points.aus_study[a.aus_study?.value] || 0,
+    partner: KB.points.partner[a.partner?.value] || 0,
+  };
+  const base = Object.values(pts).reduce((a,b)=>a+b,0);
+  const with190 = base + 5;
+  const with491 = base + 15;
+  return { pts, base, with190, with491, answers:a };
+}
+
+function calcProbability(score) {
+  let prob = 0;
+  const base = score.base;
+  const a = score.answers;
+  const hasAssessment = a.skills_assessment?.value === 'yes';
+  const openRegional = ['yes','maybe'].includes(a.regional?.value);
+  const occupation = a.occupation?.value;
+  const age = a.age?.value;
+
+  // Base from points
+  if (base >= 90) prob = 90;
+  else if (base >= 80) prob = 80;
+  else if (base >= 70) prob = 72;
+  else if (base >= 65) prob = 58;
+  else if (base >= 60) prob = 45;
+  else if (base >= 55) prob = 30;
+  else prob = 15;
+
+  // Modifiers
+  if (!hasAssessment) prob -= 20;
+  if (a.skills_assessment?.value === 'inprogress') prob -= 5;
+  if (openRegional) prob = Math.min(95, prob + 10);
+  if (occupation === 'healthcare' || occupation === 'ict') prob = Math.min(95, prob + 8);
+  if (occupation === 'other') prob -= 8;
+  if (age === '45+') prob = Math.max(5, prob - 30);
+  if (a.aus_exp?.value !== 'none') prob = Math.min(95, prob + 5);
+
+  prob = Math.max(5, Math.min(95, prob));
+
+  let tier, tagline;
+  if (prob >= 75) {
+    tier = {emoji:"🌟", title:"Strong Migration Prospects"};
+    tagline = `Your profile is competitive for skilled migration. With ${score.base} base points (${score.with190} with 190 nomination), you have real options available now.`;
+  } else if (prob >= 55) {
+    tier = {emoji:"📈", title:"Good Potential — Action Required"};
+    tagline = `You're on the right track with ${score.base} base points. A few targeted improvements — especially English score or regional nomination — could significantly boost your chances.`;
+  } else if (prob >= 35) {
+    tier = {emoji:"🔧", title:"Possible — Needs Strengthening"};
+    tagline = `Your profile needs some strengthening before you're competitive. Focus on the gaps identified below, and consider longer-term pathways like study or employer sponsorship.`;
+  } else {
+    tier = {emoji:"🌱", title:"Early Stage — Build Your Profile"};
+    tagline = `Your current profile faces significant hurdles for independent skilled migration. Consider alternative pathways like student visa, partner visa, or employer sponsorship.`;
+  }
+
+  return { probability: prob, tier, tagline };
+}
+
+function renderPoints(score) {
+  const items = [
+    {label:"Age", val:score.pts.age, max:30},
+    {label:"English", val:score.pts.english, max:20},
+    {label:"Education", val:score.pts.education, max:20},
+    {label:"Overseas Exp", val:score.pts.overseas_exp, max:15},
+    {label:"Aus. Exp", val:score.pts.aus_exp, max:20},
+    {label:"Aus. Study", val:score.pts.aus_study, max:5},
+    {label:"Partner", val:score.pts.partner, max:10},
+  ];
+  const extra = [
+    {label:"Base Total", val:score.base, sub:"points"},
+    {label:"With 190 Nom.", val:score.with190, sub:"+5 pts"},
+    {label:"With 491 Nom.", val:score.with491, sub:"+15 pts"},
+  ];
+  return `<div class="points-grid">
+    ${items.map(i=>`<div class="pt-card"><div class="pt-label">${i.label}</div><div class="pt-val">${i.val}</div><div class="pt-sub">of ${i.max} max</div></div>`).join('')}
+    ${extra.map(i=>`<div class="pt-card" style="border-color:rgba(200,168,75,0.35)"><div class="pt-label">${i.label}</div><div class="pt-val" style="color:var(--gold2)">${i.val}</div><div class="pt-sub">${i.sub}</div></div>`).join('')}
+  </div>`;
+}
+
+function recommendVisas(score) {
+  const a = score.answers;
+  const base = score.base;
+  const openRegional = ['yes','maybe'].includes(a.regional?.value);
+  const hasAusStudy = a.aus_study?.value === 'yes';
+  const occupation = a.occupation?.value;
+  const age = a.age?.value;
+  const hasAssessment = a.skills_assessment?.value === 'yes';
+
+  let list = [];
+
+  // 189 — Independent
+  if (age !== '45+' && score.with190 >= 65) {
+    let chance = base >= 90 ? 'high' : base >= 80 ? 'med' : 'low';
+    list.push({code:"189", chance, note:`Requires ~90+ points for popular occupations. Your base: ${base}pts.`, priority: base >= 85 ? 1 : 4});
+  }
+
+  // 190 — State nominated
+  if (age !== '45+' && score.with190 >= 65) {
+    let chance = score.with190 >= 85 ? 'high' : score.with190 >= 75 ? 'med' : 'low';
+    list.push({code:"190", chance, note:`With state nomination: ${score.with190}pts. SA, TAS, NT have lower thresholds.`, priority:2});
+  }
+
+  // 491 — Regional
+  if (age !== '45+' && openRegional && score.with491 >= 65) {
+    let chance = score.with491 >= 75 ? 'high' : 'med';
+    list.push({code:"491", chance, note:`With regional nomination: ${score.with491}pts. Most accessible pathway if open to regional living.`, priority:openRegional?1:3});
+  }
+
+  // 482 — Employer sponsored
+  if (occupation !== 'other') {
+    list.push({code:"482", chance:'med', note:"Requires an approved sponsor employer. Good for healthcare, ICT, engineering, trades.", priority:5});
+  }
+
+  // 485 — Graduate
+  if (hasAusStudy) {
+    list.push({code:"485", chance:'high', note:"You studied in Australia — excellent! Apply within 6 months of graduation.", priority:1});
+  }
+
+  // 858 — Global Talent
+  if ((occupation === 'ict' || occupation === 'healthcare') && base >= 75) {
+    list.push({code:"858", chance:'med', note:"For exceptional talent in target sectors. Requires a nominating organisation.", priority:6});
+  }
+
+  // 186 — ENS
+  if (score.pts.aus_exp >= 10) {
+    list.push({code:"186", chance:'med', note:"You have strong Australian experience — attractive to employers for direct PR.", priority:3});
+  }
+
+  // Student pathway
+  if (base < 65 && age !== '45+') {
+    list.push({code:"500", chance:'high', note:"Study in Australia to gain local qualification + 485 visa + pathway to skilled PR.", priority:7});
+  }
+
+  // Sort and limit to 4
+  list.sort((a,b)=>a.priority-b.priority);
+  return list.slice(0,4);
+}
+
+function renderVisaCard(v, score) {
+  const visa = KB.visas[v.code];
+  if (!visa) return '';
+  const isTop = v.priority === 1;
+  const chanceClass = v.chance === 'high' ? 'chance-high' : v.chance === 'med' ? 'chance-med' : 'chance-low';
+  const chanceLabel = v.chance === 'high' ? '✅ High Match' : v.chance === 'med' ? '⚡ Medium Match' : '⚠️ Low Match';
+  const tags = [
+    visa.pr ? `<span class="tag green">Permanent</span>` : `<span class="tag blue">Temporary</span>`,
+    visa.sponsor ? `<span class="tag gold">Sponsor: ${visa.sponsor}</span>` : '',
+    `<span class="tag blue">⏱ ${visa.processing}</span>`,
+    visa.minPoints ? `<span class="tag gold">Min ${visa.minPoints}pts</span>` : ''
+  ].filter(Boolean).join('');
+
+  return `<div class="visa-card ${isTop?'top':''}">
+    <div class="visa-badge" style="background:${visa.color}">${visa.icon}</div>
+    <div>
+      <div class="visa-num">SUBCLASS ${v.code}</div>
+      <div class="visa-name">${visa.name}</div>
+      <div class="visa-desc">${visa.desc}</div>
+      <div class="visa-desc" style="color:var(--sky);margin-top:5px;font-size:11px">ℹ️ ${v.note}</div>
+      <div class="visa-tags">${tags}</div>
+    </div>
+    <div class="visa-chance ${chanceClass}">${chanceLabel}</div>
+  </div>`;
+}
+
+function buildNextSteps(score) {
+  const a = score.answers;
+  const steps = [];
+  const base = score.base;
+
+  if (a.skills_assessment?.value !== 'yes') {
+    steps.push(`<strong>Get your skills assessed first.</strong> This is mandatory for all skilled visas. Find your assessing authority at <em>immi.homeaffairs.gov.au/visas/getting-a-visa/check-if-you-need-a-visa/skills-assessment</em>.`);
+  }
+
+  if (a.english?.value === 'competent' || a.english?.value === 'below') {
+    steps.push(`<strong>Boost your English score.</strong> Improving from Competent (6) to Proficient (7+) adds 10 points, and Superior (8+) adds 20 points — the single biggest lever available to you.`);
+  }
+
+  if (base < 65) {
+    steps.push(`<strong>You currently do not meet the 65-point minimum.</strong> Focus on English improvement, gaining Australian work experience, or exploring the Student visa (500) as a pathway to build your profile.`);
+  } else if (base < 80) {
+    steps.push(`<strong>Submit an Expression of Interest (EOI) in SkillSelect</strong> for subclass 190 and 491. Update it as your situation improves. EOIs are valid for 2 years.`);
+  } else {
+    steps.push(`<strong>Submit your EOI in SkillSelect immediately.</strong> Your points are competitive — ${base} base points puts you in a strong position for nomination.`);
+  }
+
+  if (['yes','maybe'].includes(a.regional?.value)) {
+    steps.push(`<strong>Explore state nomination for 491 (regional).</strong> Check each state's occupation list and requirements at their migration websites. SA, TAS, and NT have the most accessible thresholds.`);
+  }
+
+  steps.push(`<strong>Consult a registered MARA agent.</strong> A qualified agent can identify gaps, recommend the right pathway, and lodge your application correctly. Visit <em>mara.gov.au</em> to find one.`);
+
+  steps.push(`<strong>Monitor SkillSelect invitation rounds.</strong> Rounds are issued fortnightly. Track trends at <em>immi.homeaffairs.gov.au/visas/working-in-australia/skillselect/invitation-rounds</em>.`);
+
+  return steps.slice(0, 5);
+}
+
+function restart() {
+  document.getElementById('result').classList.remove('active');
+  currentQ = 0; answers = {}; basePoints = 0;
+  document.getElementById('hero').style.display = 'flex';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function shareResult(prob) {
+  const text = `I just checked my Australian migration chances on AusPathAI — got ${prob}% probability! Check yours free 🇦🇺`;
+  if (navigator.share) {
+    navigator.share({title:'AusPathAI – My Migration Result', text, url: window.location.href});
+  } else {
+    navigator.clipboard?.writeText(text + '\n' + window.location.href);
+    alert('Result copied to clipboard! Share it with others.');
+  }
+}
+</script>
+</body>
+</html>
